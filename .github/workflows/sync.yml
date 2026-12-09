@@ -1,0 +1,39 @@
+name: InBody 자동 동기화
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # 매시 7분 (GitHub 사정으로 몇 분~수십 분 늦을 수 있음)
+  workflow_dispatch:        # Actions 탭에서 수동 실행
+
+permissions:
+  contents: write
+
+concurrency:
+  group: inbody-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 인바디 최신 기록 조회
+        env:
+          INBODY_LOGIN_ID: ${{ secrets.INBODY_LOGIN_ID }}
+          INBODY_PASSWORD: ${{ secrets.INBODY_PASSWORD }}
+        run: python sync.py
+      - name: 변경이 있으면 게시
+        run: |
+          if git diff --quiet -- docs/data.json; then
+            echo "변경 없음"
+            exit 0
+          fi
+          git config user.name "inbody-sync"
+          git config user.email "actions@users.noreply.github.com"
+          git add docs/data.json
+          git commit -m "인바디 기록 갱신"
+          git push

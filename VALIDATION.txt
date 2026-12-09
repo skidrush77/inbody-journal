@@ -1,0 +1,22 @@
+Validation — 2026-09-29
+
+Reference repository commit:
+f87f2b3693d602a9b0ff74f48a3118bbdfd13ca6
+
+Passed on Python 3.12.14 / Linux:
+- 13 offline unittest cases, including short-page pagination, exact-record
+  deduplication, same-time distinct records, count mismatch, repeated page,
+  partial CLI failure export, no credential persistence, CSV escaping,
+  JSON field preservation, host restrictions, own-account request scope,
+  and demo mode without network calls.
+- Python compilation and --help.
+- Live unauthenticated country lookup returned the KR regional server:
+  https://appapikrv3.lookinbody.com
+
+Not verified:
+- Authentication using the user's account.
+- Home-device true flag semantics and Korean home-scale record schema.
+- Availability of every historical record in the app.
+- Native Windows execution (launcher inspected; execution tested on Linux).
+
+No personal account credentials or real measurement data were used.

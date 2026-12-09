@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>InBody · 나의 변화 기록</title>
+<style>
+:root{
+  --bg:#f6f7f9;--card:#fff;--ink:#14181f;--ink2:#5b6472;--ink3:#8a93a1;--line:#e4e7ec;--grid:#eef0f3;
+  --series:#2a6fdb;--series-soft:rgba(42,111,219,.10);--btn:#eef1f5;--btn-on:#14181f;--btn-on-ink:#fff;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0f1216;--card:#171b21;--ink:#eef1f5;--ink2:#a6afbc;--ink3:#7b8492;--line:#2a303a;--grid:#222831;
+  --series:#6ea8ff;--series-soft:rgba(110,168,255,.14);--btn:#222831;--btn-on:#eef1f5;--btn-on-ink:#0f1216;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 16px 56px}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:var(--ink3);font-weight:600}
+h1{font-size:30px;margin:4px 0 6px;letter-spacing:-.02em}
+.sub{color:var(--ink2);margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.meta b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--series);margin-right:6px;vertical-align:1px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi .lab{font-size:13px;color:var(--ink2)}
+.kpi .val{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:3px}
+.kpi .dlt{font-size:13px;color:var(--ink2);margin-top:4px}
+.kpi .dlt b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 6px}
+.tabs{display:flex;gap:4px;margin-right:auto}
+button,input{font:inherit;color:inherit}
+.tab,.rng,.go{border:0;background:var(--btn);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13px}
+.tab[aria-selected=true],.rng[aria-pressed=true]{background:var(--btn-on);color:var(--btn-on-ink)}
+.dates{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2)}
+.dates input{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:13px;color-scheme:light dark}
+.note{font-size:13px;color:var(--ink2);margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.chart h3{margin:0;font-size:14px;font-weight:600}
+.chart h3 span{color:var(--ink3);font-weight:400;margin-left:4px;font-size:12px}
+.chart .now{display:flex;align-items:baseline;gap:8px;margin:2px 0 4px}
+.chart .now b{font-size:22px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.chart .now i{font-style:normal;font-size:12px;color:var(--ink3)}
+.chart svg{display:block;width:100%;height:170px;touch-action:pan-y}
+.chart .foot{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:4px}
+.chart .foot b{color:var(--ink)}
+svg text{fill:var(--ink3);font-size:11px;font-variant-numeric:tabular-nums}
+.tablewrap{overflow:auto;padding:0}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--card);color:var(--ink2);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:0}
+footer{margin-top:28px;font-size:12px;color:var(--ink3);text-align:center}
+.err{padding:40px 0;text-align:center;color:var(--ink2)}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:25px}.kpi .val{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">YOUR PERSONAL RECORD</div>
+  <h1>나의 변화 기록</h1>
+  <p class="sub">꾸준히 쌓아온 기록, 한눈에 보는 나의 변화.</p>
+  <div class="meta">
+    <span><span class="dot"></span>인바디 기록 1시간마다 자동 확인</span>
+    <span>최근 측정 <b id="mLast">—</b></span>
+    <span>측정 기록 <b id="mCount">—</b></span>
+  </div>
+
+  <section class="kpis" id="kpis"></section>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="trend" aria-selected="true">변화 추이</button>
+      <button class="tab" role="tab" data-tab="table" aria-selected="false">측정 기록</button>
+    </div>
+    <button class="rng" data-r="7">최근 7회</button>
+    <button class="rng" data-r="30">최근 30회</button>
+    <button class="rng" data-r="3m">3개월</button>
+    <button class="rng" data-r="1y">1년</button>
+    <button class="rng" data-r="all">전체</button>
+    <form class="dates" id="dates">
+      <input type="date" id="dFrom" aria-label="시작일"> – <input type="date" id="dTo" aria-label="종료일">
+      <button class="go" type="submit">조회</button>
+    </form>
+  </div>
+  <p class="note" id="note"></p>
+
+  <section class="grid" id="trend"></section>
+  <section class="card tablewrap" id="table" hidden></section>
+
+  <footer>InBody · 숫자로 남기는 나의 변화 · 마지막 갱신 <span id="mUpd">—</span></footer>
+</main>
+
+<script>
+'use strict';
+const METRICS=[
+  {k:'score',n:'인바디 점수',u:'점',d:0},{k:'bmr',n:'기초대사량',u:'kcal',d:0},{k:'weight',n:'체중',u:'kg',d:1},
+  {k:'muscle',n:'골격근량',u:'kg',d:1},{k:'fat',n:'체지방량',u:'kg',d:1},{k:'bmi',n:'BMI',u:'kg/m²',d:1},
+  {k:'pbf',n:'체지방률',u:'%',d:1,du:'%p'},{k:'whr',n:'복부지방률',u:'WHR',d:2},{k:'visceral',n:'내장지방레벨',u:'레벨',d:0},
+  {k:'water',n:'체수분',u:'L',d:1},{k:'protein',n:'단백질',u:'kg',d:1},{k:'mineral',n:'무기질',u:'kg',d:2}];
+const KPI=['weight','muscle','pbf','score'];
+const $=id=>document.getElementById(id), M=k=>METRICS.find(m=>m.k===k);
+const pad=n=>String(n).padStart(2,'0');
+const T=r=>new Date(r.measuredAt);                       // 측정 시각(기기 현지 시각 그대로)
+const fDT=d=>`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const fD=d=>`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+const fMD=d=>`${pad(d.getMonth()+1)}.${pad(d.getDate())}`;
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const num=(v,m)=>v==null?'—':v.toLocaleString('ko-KR',{minimumFractionDigits:m.d,maximumFractionDigits:m.d});
+const delta=(a,b,m)=>{ if(a==null||b==null) return '—'; const x=a-b, z=Math.abs(x)<Math.pow(10,-m.d)/2;
+  return (z?'':x>0?'+':'−')+num(z?0:Math.abs(x),m)+' '+(m.du||m.u); };
+
+let ALL=[], range='7', custom=null, tab='trend';
+
+function selected(){
+  if(custom){ return ALL.filter(r=>{const d=iso(T(r)); return d>=custom[0]&&d<=custom[1];}); }
+  if(range==='all') return ALL;
+  if(range==='7'||range==='30') return ALL.slice(-Number(range));
+  const last=T(ALL[ALL.length-1]), from=new Date(last);
+  if(range==='3m') from.setMonth(from.getMonth()-3); else from.setFullYear(from.getFullYear()-1);
+  return ALL.filter(r=>T(r)>=from);
+}
+
+function renderKpis(){
+  const a=ALL[ALL.length-1], b=ALL[ALL.length-2];
+  $('kpis').innerHTML=KPI.map(k=>{const m=M(k);
+    return `<div class="card kpi"><div class="lab">${m.n}</div><div class="val">${num(a[k],m)}<small>${m.u}</small></div>
+      <div class="dlt"><b>${b?delta(a[k],b[k],m):'—'}</b> 직전 측정 대비</div></div>`;}).join('');
+}
+
+function chart(m,rows){
+  const pts=rows.filter(r=>r[m.k]!=null).map(r=>({t:+T(r),v:r[m.k],r}));
+  const W=520,H=170,L=44,R=14,TP=12,B=24;
+  if(!pts.length) return `<div class="card chart"><h3>${m.n}<span>${m.u}</span></h3><p class="note">이 기간에 값이 없습니다.</p></div>`;
+  let lo=Math.min(...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v));
+  const step=Math.pow(10,-m.d); if(hi-lo<step*2){lo-=step;hi+=step;} const padv=(hi-lo)*.12; lo-=padv; hi+=padv;
+  const t0=pts[0].t, t1=pts[pts.length-1].t;
+  const x=t=>t1===t0?(L+W-R)/2:L+(t-t0)/(t1-t0)*(W-L-R), y=v=>TP+(hi-v)/(hi-lo)*(H-TP-B);
+  pts.forEach(p=>{p.x=x(p.t);p.y=y(p.v);});
+  const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join('');
+  const ticks=[0,.5,1].map(f=>lo+padv+(hi-lo-2*padv)*f);
+  const grid=ticks.map(v=>`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${num(v,m)}</text>`).join('');
+  const nx=Math.min(pts.length,5), xi=[...new Set(Array.from({length:nx},(_,i)=>Math.round(i*(pts.length-1)/Math.max(nx-1,1))))];
+  let lastX=-99; const xl=xi.map((i,j)=>{const p=pts[i]; if(p.x-lastX<46&&j) return ''; lastX=p.x;
+    const d=new Date(p.t), lab=(t1-t0>3.2e10?String(d.getFullYear()).slice(2)+'.':'')+fMD(d);
+    return `<text x="${p.x}" y="${H-6}" text-anchor="${j===0?'start':i===pts.length-1?'end':'middle'}">${lab}</text>`;}).join('');
+  const dots=pts.length<=40?pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="var(--series)" stroke="var(--card)" stroke-width="2"/>`).join(''):'';
+  const last=pts[pts.length-1];
+  return `<div class="card chart" data-k="${m.k}">
+    <h3>${m.n}<span>${m.u}</span></h3>
+    <div class="now"><b>${num(last.v,m)}</b><i>${fDT(new Date(last.t))}</i></div>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.n} 추이, ${pts.length}회 측정">
+      ${grid}${xl}
+      <path d="${path}L${last.x} ${H-B}L${pts[0].x} ${H-B}Z" fill="var(--series-soft)"/>
+      <path d="${path}" fill="none" stroke="var(--series)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      ${dots}
+      <g class="hv" visibility="hidden"><line y1="${TP}" y2="${H-B}" stroke="var(--ink3)" stroke-dasharray="3 3"/>
+        <circle r="5" fill="var(--series)" stroke="var(--card)" stroke-width="2"/></g>
+      <rect x="${L}" y="0" width="${W-L-R}" height="${H}" fill="transparent"/>
+    </svg>
+    <div class="foot"><span>기간 내 첫 측정 대비 <b>${pts.length>1?delta(last.v,pts[0].v,m):'—'}</b></span><span>${pts.length}회 측정</span></div>
+  </div>`;
+}
+
+function wireHover(rows){
+  document.querySelectorAll('.chart[data-k]').forEach(el=>{
+    const m=M(el.dataset.k), svg=el.querySelector('svg'), hv=el.querySelector('.hv'), now=el.querySelector('.now');
+    const pts=rows.filter(r=>r[m.k]!=null); if(!pts.length) return;
+    const t0=+T(pts[0]), t1=+T(pts[pts.length-1]), keep=now.innerHTML;
+    const cs=[...svg.querySelectorAll('circle')];
+    const move=e=>{
+      const b=svg.getBoundingClientRect(), px=(e.clientX-b.left)/b.width*520;
+      const xs=pts.map(r=>t1===t0?(44+506)/2:44+(+T(r)-t0)/(t1-t0)*(520-44-14));
+      let i=0; xs.forEach((v,j)=>{ if(Math.abs(v-px)<Math.abs(xs[i]-px)) i=j; });
+      const path=svg.querySelectorAll('path')[1].getAttribute('d').slice(1).split('L')[i].split(' ');
+      hv.setAttribute('visibility','visible');
+      hv.querySelector('line').setAttribute('x1',path[0]); hv.querySelector('line').setAttribute('x2',path[0]);
+      hv.querySelector('circle').setAttribute('cx',path[0]); hv.querySelector('circle').setAttribute('cy',path[1]);
+      now.innerHTML=`<b>${num(pts[i][m.k],m)}</b><i>${fDT(T(pts[i]))}</i>`;
+    };
+    const out=()=>{hv.setAttribute('visibility','hidden'); now.innerHTML=keep;};
+    svg.addEventListener('pointermove',move); svg.addEventListener('pointerdown',move);
+    svg.addEventListener('pointerleave',out);
+  });
+}
+
+function renderTable(rows){
+  $('table').innerHTML=`<table><thead><tr><th>측정 일시</th>${METRICS.map(m=>`<th>${m.n}<br>${m.u}</th>`).join('')}</tr></thead><tbody>${
+    rows.slice().reverse().map(r=>`<tr><td>${fDT(T(r))}</td>${METRICS.map(m=>`<td>${num(r[m.k],m)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function render(){
+  if(!ALL.length) return;
+  const rows=selected();
+  document.querySelectorAll('.rng').forEach(b=>b.setAttribute('aria-pressed',String(!custom&&b.dataset.r===range)));
+  document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));
+  $('trend').hidden=tab!=='trend'; $('table').hidden=tab!=='table';
+  if(rows.length){ $('dFrom').value=iso(T(rows[0])); $('dTo').value=iso(T(rows[rows.length-1])); }
+  $('note').textContent=rows.length?`${fD(T(rows[0]))} — ${fD(T(rows[rows.length-1]))} · ${rows.length}회 측정`:'이 기간에는 측정 기록이 없습니다.';
+  $('trend').innerHTML=rows.length?METRICS.map(m=>chart(m,rows)).join(''):'';
+  wireHover(rows); renderTable(rows);
+}
+
+let stamp='';
+async function load(){
+  try{
+    const res=await fetch('data.json?t='+Date.now(),{cache:'no-store'}); if(!res.ok) throw 0;
+    const data=await res.json(); if(data.updatedAt===stamp) return; stamp=data.updatedAt;
+    ALL=(data.records||[]).slice().sort((a,b)=>a.measuredAt<b.measuredAt?-1:1);
+    if(!ALL.length){ $('trend').innerHTML='<p class="err">아직 측정 기록이 없습니다.</p>'; return; }
+    $('mLast').textContent=fDT(T(ALL[ALL.length-1]));
+    $('mCount').textContent=`${ALL.length}회 · ${fD(T(ALL[0]))}부터`;
+    $('mUpd').textContent=new Date(data.updatedAt).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'});
+    renderKpis(); render();
+  }catch(e){ if(!ALL.length) $('trend').innerHTML='<p class="err">기록을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.</p>'; }
+}
+document.querySelectorAll('.rng').forEach(b=>b.onclick=()=>{range=b.dataset.r;custom=null;render();});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();});
+$('dates').onsubmit=e=>{e.preventDefault(); if($('dFrom').value&&$('dTo').value){custom=[$('dFrom').value,$('dTo').value];render();}};
+load(); setInterval(()=>{ if(!document.hidden) load(); },5*60*1000);
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) load(); });
+</script>
+</body>
+</html>
