@@ -2,8 +2,12 @@ name: InBody 자동 동기화
 
 on:
   schedule:
-    - cron: "7 * * * *"   # 매시 7분 (GitHub 사정으로 몇 분~수십 분 늦을 수 있음)
+    # GitHub 예약 실행은 보장되지 않아 자주 건너뜁니다. 한 시간에 두 번 시도해 최소 한 번은 돌게 합니다.
+    - cron: "17,47 * * * *"
   workflow_dispatch:        # Actions 탭에서 수동 실행
+  push:                     # 동기화 코드가 바뀌면 바로 한 번 실행
+    branches: [main]
+    paths: ["sync.py", "inbody_export.py", ".github/workflows/sync.yml"]
 
 permissions:
   contents: write
