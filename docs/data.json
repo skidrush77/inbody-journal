@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-10T02:48:50+00:00",
+ "updatedAt": "2026-12-14T10:45:59+00:00",
  "records": [
   {
    "measuredAt": "2024-12-29T11:20:42",
@@ -1620,6 +1620,21 @@
    "water": 43.6,
    "protein": 11.8,
    "mineral": 4.06
+  },
+  {
+   "measuredAt": "2026-12-14T09:09:45",
+   "score": 69,
+   "bmr": 1635,
+   "weight": 76.7,
+   "muscle": 33,
+   "fat": 18.2,
+   "bmi": 23.2,
+   "pbf": 23.7,
+   "whr": 0.93,
+   "visceral": 7,
+   "water": 42.9,
+   "protein": 11.6,
+   "mineral": 4.08
   }
  ]
 }
